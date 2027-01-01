@@ -23,7 +23,7 @@ export class WalletExpensesStructureCard extends WalletBaseCard {
   @state() private _expanded = false;
 
   protected defaultTitle(): string {
-    return "Expenses Structure";
+    return this.localize("expenses_structure.title");
   }
 
   private entity(): HassEntity | undefined {
@@ -44,7 +44,7 @@ export class WalletExpensesStructureCard extends WalletBaseCard {
     if (isUnavailable(e)) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood ? errorState() : skeletonChart(180)}
+        ${this.seenGood ? errorState(this.hass) : skeletonChart(180)}
       `);
     }
     const a = e!.attributes;
@@ -60,7 +60,7 @@ export class WalletExpensesStructureCard extends WalletBaseCard {
     if (!entries.length) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("No expenses to break down", "mdi:chart-donut")}
+        ${emptyState(this.localize("expenses_structure.empty"), "mdi:chart-donut")}
       `);
     }
 
@@ -72,13 +72,19 @@ export class WalletExpensesStructureCard extends WalletBaseCard {
     }));
 
     return this.wrap(html`
-      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge() : "")}
+      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge(this.hass) : "")}
       <div class="row" style="align-items:center;gap:18px;flex-wrap:wrap">
         <div style="flex:0 0 180px;max-width:180px">
-          ${donut(slices, currency ?? "", formatMoney(this.hass, total, currency))}
+          ${donut(
+            slices,
+            currency ?? "",
+            formatMoney(this.hass, total, currency),
+            this.localize("chart.donut"),
+          )}
         </div>
         <div class="grow" style="min-width:150px">
           ${cappedList(
+            this.hass,
             slices,
             WalletExpensesStructureCard.LEGEND_LIMIT,
             this._expanded,

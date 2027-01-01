@@ -45,7 +45,7 @@ export function categoryColor(
 export function normalizeColor(color?: string | null): string | null {
   if (!color) return null;
   if (color.startsWith("#")) return color;
-  if (color in NAMED_COLOR) return NAMED_COLOR[color];
+  if (color in NAMED_COLOR) return NAMED_COLOR[color as keyof typeof NAMED_COLOR];
   return null;
 }
 

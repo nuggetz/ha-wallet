@@ -1,6 +1,7 @@
 import { LitElement, html, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { DOMAIN } from "../const";
+import { DOMAIN, PERIOD_LABEL_KEYS } from "../const";
+import { localize, type LocalizationContext } from "../core/localize";
 import type { HomeAssistant, WalletCardConfig } from "../types";
 
 /**
@@ -38,16 +39,16 @@ const PERIOD_CARDS = new Set([
   "wallet-period-comparison-card",
 ]);
 
+const LABEL_KEYS = {
+  title: "editor.title",
+  entity: "editor.entity",
+  period: "editor.period",
+} as const;
+
 interface FormSchemaItem {
-  name: string;
+  name: keyof typeof LABEL_KEYS;
   selector: Record<string, unknown>;
 }
-
-const LABELS: Record<string, string> = {
-  title: "Title (optional)",
-  entity: "Wallet entity (optional — auto-detected)",
-  period: "Reporting period",
-};
 
 @customElement("ha-wallet-card-editor")
 export class WalletCardEditor extends LitElement {
@@ -58,8 +59,7 @@ export class WalletCardEditor extends LitElement {
     this._config = config;
   }
 
-  private schema(): FormSchemaItem[] {
-    const type = this._config?.type?.replace(/^custom:/, "") ?? "";
+  private schema(type: string, context?: LocalizationContext): FormSchemaItem[] {
     const items: FormSchemaItem[] = [
       { name: "title", selector: { text: {} } },
     ];
@@ -75,11 +75,10 @@ export class WalletCardEditor extends LitElement {
         selector: {
           select: {
             mode: "dropdown",
-            options: [
-              { value: "this_year", label: "This year" },
-              { value: "this_month", label: "This month" },
-              { value: "custom", label: "Custom period" },
-            ],
+            options: Object.entries(PERIOD_LABEL_KEYS).map(([value, key]) => ({
+              value,
+              label: localize(context, key),
+            })),
           },
         },
       });
@@ -89,6 +88,8 @@ export class WalletCardEditor extends LitElement {
 
   protected override render(): TemplateResult {
     if (!this.hass || !this._config) return html``;
+    const type = this._config.type?.replace(/^custom:/, "") ?? "";
+    const context = this.hass;
     const data: Record<string, unknown> = { ...this._config };
     // ha-form shouldn't render the type field.
     delete data.type;
@@ -96,8 +97,11 @@ export class WalletCardEditor extends LitElement {
       <ha-form
         .hass=${this.hass}
         .data=${data}
-        .schema=${this.schema()}
-        .computeLabel=${(s: FormSchemaItem) => LABELS[s.name] ?? s.name}
+        .schema=${this.schema(type, context)}
+        .computeLabel=${(s: FormSchemaItem) => {
+          const key = LABEL_KEYS[s.name];
+          return typeof key === "string" ? localize(context, key) : s.name;
+        }}
         @value-changed=${this._valueChanged}
       ></ha-form>
     `;

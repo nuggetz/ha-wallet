@@ -24,7 +24,7 @@ export class WalletLastRecordsCard extends WalletBaseCard {
   @state() private _expanded = false;
 
   protected defaultTitle(): string {
-    return "Last Records";
+    return this.localize("last_records.title");
   }
 
   private entity(): HassEntity | undefined {
@@ -55,22 +55,23 @@ export class WalletLastRecordsCard extends WalletBaseCard {
     if (isUnavailable(e)) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood ? errorState() : skeletonRows(3)}
+        ${this.seenGood ? errorState(this.hass) : skeletonRows(3)}
       `);
     }
     const records = (e!.attributes.records as WalletRecord[]) ?? [];
     if (!records.length) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("No records in this period", "mdi:receipt-text-outline")}
+        ${emptyState(this.localize("last_records.empty"), "mdi:receipt-text-outline")}
       `);
     }
     const cats = this.categories();
     const syncByAccount = this.syncedAccountNames();
 
     return this.wrap(html`
-      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge() : "")}
+      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge(this.hass) : "")}
       ${cappedList(
+        this.hass,
         records,
         WalletLastRecordsCard.LIMIT,
         this._expanded,
@@ -90,7 +91,7 @@ export class WalletLastRecordsCard extends WalletBaseCard {
               </div>
               <div class="grow col" style="gap:2px">
                 <span class="ellipsis" style="font-weight:700"
-                  >${r.category ?? "Uncategorised"}</span
+                  >${r.category ?? this.localize("last_records.uncategorised")}</span
                 >
                 <span class="subline">
                   <span

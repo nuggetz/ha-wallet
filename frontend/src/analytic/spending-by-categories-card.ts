@@ -20,7 +20,7 @@ const TOP_N = 5;
 @customElement("wallet-spending-by-categories-card")
 export class WalletSpendingByCategoriesCard extends WalletBaseCard {
   protected defaultTitle(): string {
-    return "Spending by Categories";
+    return this.localize("spending_by_categories.title");
   }
 
   private entity(): HassEntity | undefined {
@@ -41,7 +41,7 @@ export class WalletSpendingByCategoriesCard extends WalletBaseCard {
     if (isUnavailable(e)) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood ? errorState() : skeletonBars(4)}
+        ${this.seenGood ? errorState(this.hass) : skeletonBars(4)}
       `);
     }
     const a = e!.attributes;
@@ -58,7 +58,7 @@ export class WalletSpendingByCategoriesCard extends WalletBaseCard {
     if (!entries.length) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("No expenses this period", "mdi:cart-off")}
+        ${emptyState(this.localize("spending_by_categories.empty"), "mdi:cart-off")}
       `);
     }
 
@@ -69,7 +69,7 @@ export class WalletSpendingByCategoriesCard extends WalletBaseCard {
     const cats = this.categories();
 
     return this.wrap(html`
-      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge() : "")}
+      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge(this.hass) : "")}
       <div class="row between" style="align-items:flex-end">
         <div class="col">
           <span class="caption">${this.periodLabel(period)}</span>
@@ -78,7 +78,7 @@ export class WalletSpendingByCategoriesCard extends WalletBaseCard {
           >
         </div>
         <div class="col" style="align-items:flex-end">
-          <span class="caption caption-up">VS Previous Period</span>
+          <span class="caption caption-up">${this.localize("common.vs_previous")}</span>
           ${vsChip(pct, false)}
         </div>
       </div>
@@ -98,9 +98,9 @@ export class WalletSpendingByCategoriesCard extends WalletBaseCard {
           `;
         })}
         ${remainder > 0
-          ? html`<span class="footnote">+ ${remainder} more categor${
-              remainder === 1 ? "y" : "ies"
-            }</span>`
+          ? html`<span class="footnote">${this.localize("spending_by_categories.more", {
+              count: remainder,
+            })}</span>`
           : ""}
       </div>
     `);

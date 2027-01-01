@@ -1,7 +1,8 @@
 import { LitElement, html, type TemplateResult, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { sharedStyles } from "../styles/shared";
-import { PERIOD_LABEL } from "../const";
+import { PERIOD_LABEL_KEYS } from "../const";
+import { localize, type TranslationKey, type TranslationParams } from "./localize";
 import type { HomeAssistant, WalletCardConfig } from "../types";
 
 /**
@@ -22,7 +23,7 @@ export abstract class WalletBaseCard<
   protected seenGood = false;
 
   public setConfig(config: C): void {
-    if (!config) throw new Error("Invalid configuration");
+    if (!config) throw new Error(this.localize("card.invalid_config"));
     this._config = { ...config };
   }
 
@@ -56,9 +57,14 @@ export abstract class WalletBaseCard<
     return this._config?.title ?? fallback;
   }
 
+  protected localize(key: TranslationKey, params?: TranslationParams): string {
+    return localize(this.hass, key, params);
+  }
+
   protected periodLabel(period?: string | null): string {
     const key = this._config?.period ?? period ?? "this_year";
-    return PERIOD_LABEL[key] ?? PERIOD_LABEL.this_year;
+    const label = PERIOD_LABEL_KEYS[key as keyof typeof PERIOD_LABEL_KEYS];
+    return this.localize(typeof label === "string" ? label : PERIOD_LABEL_KEYS.this_year);
   }
 
   /** Card chrome: title bar with an optional right-aligned slot. */
@@ -82,7 +88,9 @@ export abstract class WalletBaseCard<
   protected override render(): TemplateResult {
     if (!this._config) return html``;
     if (!this.hass) {
-      return this.wrap(html`${this.head()}<div class="dashed">Waiting for Home Assistant…</div>`);
+      return this.wrap(html`
+        ${this.head()}<div class="dashed">${this.localize("card.waiting_for_hass")}</div>
+      `);
     }
     return this.renderContent();
   }

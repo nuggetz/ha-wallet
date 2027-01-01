@@ -9,6 +9,9 @@ import { COLOR, DOMAIN, SERVICE } from "../const";
 import type { WalletCategory } from "../types";
 
 type Kind = "expense" | "income";
+type Result =
+  | { ok: true; amount: number; account: string; currency?: string }
+  | { ok: false; msg: string };
 
 /**
  * Card 13 · Quick-Add — mirrors the app's add-record sheet. Builds an amount on
@@ -22,10 +25,10 @@ export class WalletQuickAddCard extends WalletBaseCard {
   @state() private _categoryId: string | null = null;
   @state() private _accountId: string | null = null;
   @state() private _submitting = false;
-  @state() private _result: { ok: boolean; msg: string } | null = null;
+  @state() private _result: Result | null = null;
 
   protected defaultTitle(): string {
-    return "Quick Add";
+    return this.localize("quick_add.title");
   }
 
   protected override trackGood(): boolean {
@@ -59,8 +62,9 @@ export class WalletQuickAddCard extends WalletBaseCard {
     return this.wrap(html`
       <div class="relative">
         ${this._result ? this.overlay(this._result) : ""}
-        ${this.head(html`<span class="chip"
-          style="background:${COLOR.brandAcid};color:#0B0E14">INTERACTIVE</span>`)}
+        ${this.head(html`<span class="chip" style="background:${COLOR.brandAcid};color:#0B0E14">
+          ${this.localize("quick_add.interactive")}
+        </span>`)}
 
         ${this.amountPanel(currency)}
         ${this.typeToggle()}
@@ -74,11 +78,11 @@ export class WalletQuickAddCard extends WalletBaseCard {
           ?disabled=${!canAdd || this._submitting}
           @click=${() => this.submit(acct)}
         >
-          ${this._submitting ? "Adding…" : "Add record"}
+          ${this.localize(this._submitting ? "quick_add.adding" : "records.add")}
         </button>
         ${acct?.bankSynced
           ? html`<div class="footnote" style="color:${COLOR.expense}">
-              ${acct.name} is bank-synced (read-only). Pick a cash/manual account.
+              ${this.localize("quick_add.bank_synced", { account: acct.name })}
             </div>`
           : ""}
       </div>
@@ -91,7 +95,10 @@ export class WalletQuickAddCard extends WalletBaseCard {
         style="background:var(--w-chip);border-radius:14px;padding:16px 18px;margin-bottom:12px"
       >
         <span class="caption caption-up"
-          >${this._kind} · ${currency ?? ""}</span
+          >${this.localize("quick_add.kind_currency", {
+            kind: this.localize(`record_type.${this._kind}`),
+            currency: currency ?? "",
+          })}</span
         >
         <div
           class="big-value ${this._kind === "expense" ? "expense" : "income"}"
@@ -111,7 +118,7 @@ export class WalletQuickAddCard extends WalletBaseCard {
             class=${this._kind === k ? "active" : ""}
             @click=${() => (this._kind = k)}
           >
-            ${k[0].toUpperCase() + k.slice(1)}
+            ${this.localize(`record_type.${k}`)}
           </button>`,
         )}
       </div>
@@ -122,15 +129,15 @@ export class WalletQuickAddCard extends WalletBaseCard {
     if (!categories.some((c) => c.name)) return html``;
     return html`
       <div class="field" style="margin-bottom:12px">
-        <label>Category</label>
-        ${categorySelect(categories, this._categoryId, (id) => (this._categoryId = id))}
+        <label>${this.localize("field.category")}</label>
+        ${categorySelect(this.hass, categories, this._categoryId, (id) => (this._categoryId = id))}
       </div>
     `;
   }
 
   private accountSection(accounts: AccountInfo[], selected?: AccountInfo): TemplateResult {
     return html`
-      <span class="label">Account</span>
+      <span class="label">${this.localize("field.account")}</span>
       <div class="stack" style="gap:6px;margin:6px 0 12px">
         ${accounts.map((a) => {
           const on = this._accountId === a.id;
@@ -151,14 +158,14 @@ export class WalletQuickAddCard extends WalletBaseCard {
               ></ha-icon>
               ${a.name}
               ${disabled
-                ? html`<span class="muted" style="font-size:11px">read-only</span>`
+                ? html`<span class="muted" style="font-size:11px">${this.localize("account.read_only")}</span>`
                 : ""}
             </span>
             ${on ? html`<ha-icon icon="mdi:check" style="--mdc-icon-size:18px"></ha-icon>` : ""}
           </button>`;
         })}
         ${selected?.bankSynced
-          ? html`<span class="footnote">Bank-synced accounts can't receive manual records.</span>`
+          ? html`<span class="footnote">${this.localize("quick_add.manual_only")}</span>`
           : ""}
       </div>
     `;
@@ -210,9 +217,9 @@ export class WalletQuickAddCard extends WalletBaseCard {
       await this.hass.callService(DOMAIN, SERVICE.addRecord, data);
       this._result = {
         ok: true,
-        msg: `${formatMoney(this.hass, amount, acct.currency, {
-          signed: true,
-        })} logged to ${acct.name} via ${DOMAIN}.${SERVICE.addRecord}.`,
+        amount,
+        account: acct.name,
+        currency: acct.currency,
       };
       this._digits = "";
     } catch (err) {
@@ -222,18 +229,25 @@ export class WalletQuickAddCard extends WalletBaseCard {
     }
   }
 
-  private overlay(result: { ok: boolean; msg: string }): TemplateResult {
+  private overlay(result: Result): TemplateResult {
+    const message = result.ok
+      ? this.localize("quick_add.success", {
+          amount: formatMoney(this.hass, result.amount, result.currency, { signed: true }),
+          account: result.account,
+          service: `${DOMAIN}.${SERVICE.addRecord}`,
+        })
+      : result.msg;
     return html`
       <div class="overlay ${result.ok ? "ok" : "err"}">
         <ha-icon icon=${result.ok ? "mdi:check-circle" : "mdi:alert-circle"}></ha-icon>
-        <strong>${result.ok ? "Record added" : "Couldn't add record"}</strong>
-        <div class="footnote">${result.msg}</div>
+        <strong>${this.localize(result.ok ? "records.added" : "quick_add.error")}</strong>
+        <div class="footnote">${message}</div>
         <button
           class="btn"
           style="background:var(--w-transfer);max-width:180px"
           @click=${() => (this._result = null)}
         >
-          ${result.ok ? "Add another" : "Try again"}
+          ${this.localize(result.ok ? "quick_add.add_another" : "quick_add.try_again")}
         </button>
       </div>
     `;

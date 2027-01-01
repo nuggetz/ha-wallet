@@ -26,7 +26,7 @@ export class WalletAutomationsActionCard extends WalletActionCard {
   @state() private _tab: Tab = "orders";
 
   protected defaultTitle(): string {
-    return "Automations";
+    return this.localize("automations.title");
   }
 
   private ordersEntity(): HassEntity | undefined {
@@ -48,17 +48,12 @@ export class WalletAutomationsActionCard extends WalletActionCard {
         ${this.overlay()}
         ${this.head(this.serviceCaption(service))}
         <div class="segmented" style="margin-bottom:14px">
-          ${(
-            [
-              ["orders", "Standing orders"],
-              ["rules", "Record rules"],
-            ] as [Tab, string][]
-          ).map(
-            ([v, label]) => html`<button
+          ${(["orders", "rules"] as const).map(
+            (v) => html`<button
               class=${this._tab === v ? "active" : ""}
               @click=${() => (this._tab = v)}
             >
-              ${label}
+              ${this.localize(`automations.${v}`)}
             </button>`,
           )}
         </div>
@@ -71,23 +66,23 @@ export class WalletAutomationsActionCard extends WalletActionCard {
     const e = this.ordersEntity();
     if (isUnavailable(e)) {
       return this.seenGood
-        ? emptyState("Standing orders unavailable", "mdi:calendar-sync")
+        ? emptyState(this.localize("automations.orders_unavailable"), "mdi:calendar-sync")
         : skeletonRows(3);
     }
     const orders = (e!.attributes.orders as WalletStandingOrder[]) ?? [];
-    if (!orders.length) return emptyState("No standing orders", "mdi:calendar-blank");
+    if (!orders.length) return emptyState(this.localize("automations.no_orders"), "mdi:calendar-blank");
     return html`
       <div>
         ${orders.map((o) =>
           this.row(
             "mdi:calendar-sync",
-            o.name ?? "Standing order",
-            html`${o.type ?? ""}
+            o.name ?? this.localize("automations.order"),
+            html`${this.orderType(o.type)}
             ${o.due_date ? html`· ${formatDate(this.hass, o.due_date)}` : ""}
             ${o.amount !== undefined
               ? html`· ${formatMoney(this.hass, toNumber(o.amount), o.currency)}`
               : ""}`,
-            () => this.call(SERVICE.deleteStandingOrder, { standing_order_id: o.id }, "Deleted"),
+            () => this.call(SERVICE.deleteStandingOrder, { standing_order_id: o.id }, "action.deleted"),
           ),
         )}
       </div>
@@ -98,25 +93,32 @@ export class WalletAutomationsActionCard extends WalletActionCard {
     const e = this.rulesEntity();
     if (isUnavailable(e)) {
       return this.seenGood
-        ? emptyState("Record rules unavailable", "mdi:auto-fix")
+        ? emptyState(this.localize("automations.rules_unavailable"), "mdi:auto-fix")
         : skeletonRows(3);
     }
     const rules = (e!.attributes.rules as WalletRecordRule[]) ?? [];
-    if (!rules.length) return emptyState("No record rules", "mdi:auto-fix");
+    if (!rules.length) return emptyState(this.localize("automations.no_rules"), "mdi:auto-fix");
     return html`
       <div>
         ${rules.map((r) => {
           const kw = Array.isArray(r.keywords) ? r.keywords.join(", ") : r.keywords;
           return this.row(
             "mdi:auto-fix",
-            r.name ?? "Rule",
+            r.name ?? this.localize("automations.rule"),
             html`${r.category ? html`→ ${r.category}` : ""}
             ${kw ? html`· ${kw}` : ""}`,
-            () => this.call(SERVICE.deleteRecordRule, { record_rule_id: r.id }, "Deleted"),
+            () => this.call(SERVICE.deleteRecordRule, { record_rule_id: r.id }, "action.deleted"),
           );
         })}
       </div>
     `;
+  }
+
+  private orderType(type?: string): string {
+    const kind = type?.toLowerCase();
+    return kind === "expense" || kind === "income" || kind === "transfer"
+      ? this.localize(`record_type.${kind}`)
+      : type ?? "";
   }
 
   private row(
@@ -137,7 +139,7 @@ export class WalletAutomationsActionCard extends WalletActionCard {
         <button
           class="pill"
           style="padding:8px;background:${tint(COLOR.expense, 0.12)};border-color:transparent"
-          title="Delete"
+          title=${this.localize("operation.delete")}
           ?disabled=${this._submitting}
           @click=${onDelete}
         >

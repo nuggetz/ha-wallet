@@ -19,7 +19,7 @@ export class WalletPeriodComparisonCard extends WalletTrendCard {
   @state() private _metric: Metric = "cash_flow";
 
   protected defaultTitle(): string {
-    return "Period to Period Comparison";
+    return this.localize("period_comparison.title");
   }
 
   /** Two full calendar years before this one, so three windows can be compared. */
@@ -43,14 +43,14 @@ export class WalletPeriodComparisonCard extends WalletTrendCard {
     if (!this.statisticIds().length) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("Cash-flow sensor not found", "mdi:chart-line")}
+        ${emptyState(this.localize("cash_flow.sensor_missing"), "mdi:chart-line")}
       `);
     }
     if (this._loading && !Object.keys(this._stats).length) {
       return this.wrap(html`${this.head()}${skeletonChart(180)}`);
     }
     if (this._error) {
-      return this.wrap(html`${this.head()}${errorState("Couldn't load history")}`);
+      return this.wrap(html`${this.head()}${errorState(this.hass, this.localize("trend.history_error"))}`);
     }
 
     const byYear = this.metricByYear();
@@ -62,24 +62,24 @@ export class WalletPeriodComparisonCard extends WalletTrendCard {
     if (withData.length < 2) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("Not enough history to compare", "mdi:chart-timeline-variant")}
+        ${emptyState(this.localize("period_comparison.history_short"), "mdi:chart-timeline-variant")}
         ${this.collectingNote()}
       `);
     }
 
     const [current, yearAgo, previous] = withData;
     const series: NamedSeries[] = [
-      { name: "Current Period", color: COLOR.cmpCurrent, values: byYear[current] },
+      { name: this.localize("period_comparison.current"), color: COLOR.cmpCurrent, values: byYear[current] },
     ];
     if (yearAgo !== undefined)
       series.push({
-        name: "Same period a year ago",
+        name: this.localize("period_comparison.year_ago"),
         color: COLOR.cmpYearAgo,
         values: byYear[yearAgo],
       });
     if (previous !== undefined)
       series.push({
-        name: "Previous Period",
+        name: this.localize("period_comparison.previous"),
         color: COLOR.cmpPrevious,
         values: byYear[previous],
       });
@@ -89,9 +89,9 @@ export class WalletPeriodComparisonCard extends WalletTrendCard {
       <div class="segmented" style="margin-bottom:12px">
         ${(
           [
-            ["cash_flow", "Cash flow"],
-            ["expense", "Expense"],
-            ["income", "Income"],
+            ["cash_flow", this.localize("metric.cash_flow")],
+            ["expense", this.localize("record_type.expense")],
+            ["income", this.localize("record_type.income")],
           ] as [Metric, string][]
         ).map(
           ([m, label]) => html`<button
@@ -102,7 +102,7 @@ export class WalletPeriodComparisonCard extends WalletTrendCard {
           </button>`,
         )}
       </div>
-      ${multiLine(series, this.months())}
+      ${multiLine(series, this.months(), this.localize("chart.comparison"))}
       ${legend(series.map((s) => ({ label: s.name, color: s.color })))}
       ${this.collectingNote()}
     `);

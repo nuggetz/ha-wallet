@@ -21,7 +21,7 @@ export class WalletTransferCard extends WalletActionCard {
   @state() private _note = "";
 
   protected defaultTitle(): string {
-    return "Transfer";
+    return this.localize("transfer.title");
   }
 
   protected override trackGood(): boolean {
@@ -43,17 +43,19 @@ export class WalletTransferCard extends WalletActionCard {
         ${this.head(this.serviceCaption(SERVICE.addTransfer))}
 
         <div class="row" style="gap:10px;align-items:stretch">
-          ${this.tile("From", accounts, this._from, (id) => (this._from = id))}
+          ${this.tile(this.localize("transfer.from"), accounts, this._from, (id) => (this._from = id))}
           <div class="row" style="align-items:center">
             <ha-icon icon="mdi:arrow-right-bold" style="color:${COLOR.transfer}"></ha-icon>
           </div>
-          ${this.tile("To", accounts, this._to, (id) => (this._to = id))}
+          ${this.tile(this.localize("transfer.to"), accounts, this._to, (id) => (this._to = id))}
         </div>
 
         <div
           style="background:var(--w-chip);border-radius:12px;padding:14px;margin-top:12px"
         >
-          <span class="caption caption-up">Amount ${from?.currency ?? ""}</span>
+          <span class="caption caption-up">${from?.currency
+            ? this.localize("transfer.amount_currency", { currency: from.currency })
+            : this.localize("field.amount")}</span>
           <div class="big-value transfer" style="font-size:26px">
             ${formatMoney(this.hass, amount, from?.currency, { signed: false })}
           </div>
@@ -70,12 +72,12 @@ export class WalletTransferCard extends WalletActionCard {
         </div>
 
         <div class="field" style="margin-top:10px">
-          <label>Pairing</label>
+          <label>${this.localize("transfer.pairing")}</label>
           <div class="segmented">
             ${(
               [
-                ["new", "Paired"],
-                ["unpaired", "Two records"],
+                ["new", this.localize("transfer.paired")],
+                ["unpaired", this.localize("transfer.unpaired")],
               ] as [Pairing, string][]
             ).map(
               ([v, label]) => html`<button
@@ -89,7 +91,7 @@ export class WalletTransferCard extends WalletActionCard {
         </div>
 
         <div class="field" style="margin-top:10px">
-          <label>Note</label>
+          <label>${this.localize("field.note")}</label>
           <input
             .value=${this._note}
             @input=${(e: Event) => (this._note = (e.target as HTMLInputElement).value)}
@@ -98,10 +100,10 @@ export class WalletTransferCard extends WalletActionCard {
 
         ${this._from && this._from === this._to
           ? html`<div class="footnote" style="color:${COLOR.expense}">
-              From and To must differ.
+              ${this.localize("transfer.accounts_must_differ")}
             </div>`
           : ""}
-        ${this.primaryButton("Transfer", opColor("patch"), () => this.submit(), !canSubmit)}
+        ${this.primaryButton(this.localize("transfer.title"), opColor("patch"), () => this.submit(), !canSubmit)}
       </div>
     `);
   }
@@ -120,7 +122,7 @@ export class WalletTransferCard extends WalletActionCard {
           .value=${selected ?? ""}
           @change=${(e: Event) => onSelect((e.target as HTMLSelectElement).value)}
         >
-          <option value="" disabled selected=${!selected}>Select…</option>
+          <option value="" disabled selected=${!selected}>${this.localize("field.select")}</option>
           ${accounts.map((a) => html`<option value=${a.id}>${a.name}</option>`)}
         </select>
         ${acct
@@ -142,6 +144,6 @@ export class WalletTransferCard extends WalletActionCard {
       pairing_mode: this._pairing,
     };
     if (this._note) data.note = this._note;
-    this.call(SERVICE.addTransfer, data, "Transfer created");
+    this.call(SERVICE.addTransfer, data, "transfer.created");
   }
 }

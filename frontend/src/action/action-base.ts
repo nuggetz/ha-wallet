@@ -1,21 +1,24 @@
 import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 import { WalletBaseCard } from "../core/base-card";
+import type { TranslationKey } from "../core/localize";
 import { COLOR, DOMAIN } from "../const";
 import type { WalletCardConfig } from "../types";
 import { errorText } from "../quick-add/quick-add-card";
 
 export type Op = "create" | "patch" | "delete";
 
+export const OP_OPTIONS: [Op, TranslationKey][] = [
+  ["create", "operation.create"],
+  ["patch", "operation.patch"],
+  ["delete", "operation.delete"],
+];
+
 /** Primary-button color by operation (§2). */
 export function opColor(op: Op): string {
   if (op === "create") return COLOR.income;
   if (op === "patch") return COLOR.transfer;
   return COLOR.expense;
-}
-
-export function opLabel(op: Op): string {
-  return op === "create" ? "Create" : op === "patch" ? "Patch" : "Delete";
 }
 
 /**
@@ -28,7 +31,7 @@ export abstract class WalletActionCard<
   C extends WalletCardConfig = WalletCardConfig,
 > extends WalletBaseCard<C> {
   @state() protected _submitting = false;
-  @state() protected _result: { ok: boolean; title: string; msg: string } | null = null;
+  @state() protected _result: { ok: boolean; msg: string } | null = null;
 
   /** Monospace `ha_wallet.<service>` caption shown top-right. */
   protected serviceCaption(service: string): TemplateResult {
@@ -36,7 +39,7 @@ export abstract class WalletActionCard<
   }
 
   protected segmented<T extends string>(
-    options: [T, string][],
+    options: [T, TranslationKey][],
     active: T,
     onSelect: (v: T) => void,
     disabled: T[] = [],
@@ -54,7 +57,7 @@ export abstract class WalletActionCard<
                   icon="mdi:lock"
                   style="--mdc-icon-size:13px;vertical-align:-2px"
                 ></ha-icon> `
-              : ""}${label}
+              : ""}${this.localize(label)}
           </button>`,
         )}
       </div>
@@ -74,7 +77,7 @@ export abstract class WalletActionCard<
         ?disabled=${disabled || this._submitting}
         @click=${onClick}
       >
-        ${this._submitting ? "Working…" : label}
+        ${this._submitting ? this.localize("action.working") : label}
       </button>
     `;
   }
@@ -83,7 +86,7 @@ export abstract class WalletActionCard<
   protected async call(
     service: string,
     data: Record<string, unknown>,
-    successMsg: string,
+    successKey: TranslationKey,
   ): Promise<void> {
     if (!this.hass) return;
     this._submitting = true;
@@ -91,12 +94,11 @@ export abstract class WalletActionCard<
       await this.hass.callService(DOMAIN, service, data);
       this._result = {
         ok: true,
-        title: "Service called",
         msg: `${DOMAIN}.${service}`,
       };
-      this.onSuccess?.(successMsg);
+      this.onSuccess?.(this.localize(successKey));
     } catch (err) {
-      this._result = { ok: false, title: "Service error", msg: errorText(err) };
+      this._result = { ok: false, msg: errorText(err) };
     } finally {
       this._submitting = false;
     }
@@ -110,14 +112,14 @@ export abstract class WalletActionCard<
     return html`
       <div class="overlay ${r.ok ? "ok" : "err"}">
         <ha-icon icon=${r.ok ? "mdi:check-circle" : "mdi:alert-circle"}></ha-icon>
-        <strong>${r.title}</strong>
+        <strong>${this.localize(r.ok ? "action.service_called" : "action.service_error")}</strong>
         <div class="footnote" style="word-break:break-word">${r.msg}</div>
         <button
           class="btn"
           style="background:var(--w-transfer);max-width:160px"
           @click=${() => (this._result = null)}
         >
-          Dismiss
+          ${this.localize("action.dismiss")}
         </button>
       </div>
     `;

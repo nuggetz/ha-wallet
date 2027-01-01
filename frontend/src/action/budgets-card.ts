@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { WalletActionCard, opColor, opLabel, type Op } from "./action-base";
+import { WalletActionCard, OP_OPTIONS, opColor, type Op } from "./action-base";
 import { listCategories } from "../core/accounts";
 import { categoryColor, tint } from "../core/colors";
 import { BUDGET_TYPES, SERVICE } from "../const";
@@ -21,7 +21,7 @@ export class WalletBudgetsActionCard extends WalletActionCard {
   @state() private _categoryIds: string[] = [];
 
   protected defaultTitle(): string {
-    return "Budgets";
+    return this.localize("budgets.title");
   }
 
   protected renderContent(): TemplateResult {
@@ -38,40 +38,38 @@ export class WalletBudgetsActionCard extends WalletActionCard {
         ${this.overlay()}
         ${this.head(this.serviceCaption(SERVICE.manageBudget))}
         ${this.segmented<Op>(
-          [
-            ["create", "Create"],
-            ["patch", "Patch"],
-            ["delete", "Delete"],
-          ],
+          OP_OPTIONS,
           this._op,
           (o) => (this._op = o),
         )}
         <div class="stack">
           ${needsId
-            ? this.textField("Budget id", this._budgetId, (v) => (this._budgetId = v))
+            ? this.textField(this.localize("budgets.id"), this._budgetId, (v) => (this._budgetId = v))
             : ""}
           ${this._op !== "delete"
             ? html`
-                ${this.textField("Name", this._name, (v) => (this._name = v))}
-                ${this.numberField("Limit", this._limit, (v) => (this._limit = v))}
+                ${this.textField(this.localize("field.name"), this._name, (v) => (this._name = v))}
+                ${this.numberField(this.localize("budgets.limit"), this._limit, (v) => (this._limit = v))}
                 <div class="field">
-                  <label>Interval</label>
+                  <label>${this.localize("budgets.interval")}</label>
                   <select
                     .value=${this._type}
                     @change=${(e: Event) =>
                       (this._type = (e.target as HTMLSelectElement).value as typeof this._type)}
                   >
-                    ${BUDGET_TYPES.map((t) => html`<option value=${t}>${t}</option>`)}
+                    ${BUDGET_TYPES.map((t) =>
+                      html`<option value=${t}>${this.localize(`budget_type.${t}`)}</option>`,
+                    )}
                   </select>
                 </div>
-                ${this.textField("Currency code", this._currency, (v) => (this._currency = v), "EUR")}
+                ${this.textField(this.localize("field.currency_code"), this._currency, (v) => (this._currency = v), "EUR")}
                 ${this.categoryChips(categories)}
               `
             : html`<div class="dashed" style="text-align:left">
-                Deleting a budget removes its awareness automations' source. This can't be undone.
+                ${this.localize("budgets.delete_warning")}
               </div>`}
           ${this.primaryButton(
-            `${opLabel(this._op)} budget`,
+            this.localize(`budgets.${this._op}`),
             opColor(this._op),
             () => this.submit(),
             !canSubmit,
@@ -84,7 +82,7 @@ export class WalletBudgetsActionCard extends WalletActionCard {
   private categoryChips(categories: WalletCategory[]): TemplateResult {
     return html`
       <div class="field">
-        <label>Categories</label>
+        <label>${this.localize("field.categories")}</label>
         <div class="pill-row">
           ${categories.slice(0, 12).map((c) => {
             const color = categoryColor(c.name, categories);
@@ -147,6 +145,6 @@ export class WalletBudgetsActionCard extends WalletActionCard {
       if (this._currency) data.currency_code = this._currency;
       if (this._categoryIds.length) data.category_ids = this._categoryIds;
     }
-    this.call(SERVICE.manageBudget, data, "Budget saved");
+    this.call(SERVICE.manageBudget, data, "budgets.saved");
   }
 }

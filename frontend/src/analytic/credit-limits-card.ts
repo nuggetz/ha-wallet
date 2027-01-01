@@ -18,7 +18,7 @@ import type { HassEntity } from "../types";
 @customElement("wallet-credit-limits-card")
 export class WalletCreditLimitsCard extends WalletBaseCard {
   protected defaultTitle(): string {
-    return "Credit Limits Utilization";
+    return this.localize("credit_limits.title");
   }
 
   private entity(): HassEntity | undefined {
@@ -37,7 +37,7 @@ export class WalletCreditLimitsCard extends WalletBaseCard {
     if (!e) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood ? errorState() : skeletonBars(2)}
+        ${this.seenGood ? errorState(this.hass) : skeletonBars(2)}
       `);
     }
     const a = e.attributes;
@@ -53,7 +53,7 @@ export class WalletCreditLimitsCard extends WalletBaseCard {
         ${this.head()}
         <span class="caption caption-up">${this.periodLabel()}</span>
         <div class="dashed" style="margin:12px 0">
-          No credit accounts found or missing credit-card limit setting.
+          ${this.localize("credit_limits.empty")}
         </div>
         ${this.figures(0, 0, currency)}
       `);
@@ -69,10 +69,10 @@ export class WalletCreditLimitsCard extends WalletBaseCard {
       ${this.figures(balance ?? 0, limit ?? 0, currency)}
       <div class="col" style="margin-top:14px;gap:6px">
         ${progressBar(utilization, COLOR.housing)}
-        <span class="footnote"
-          >${Math.round(utilization * 100)}% utilized ·
-          ${formatMoney(this.hass, available ?? lim - used, currency)} available</span
-        >
+        <span class="footnote">${this.localize("credit_limits.utilization", {
+          percent: Math.round(utilization * 100),
+          amount: formatMoney(this.hass, available ?? lim - used, currency),
+        })}</span>
       </div>
     `);
   }
@@ -81,13 +81,13 @@ export class WalletCreditLimitsCard extends WalletBaseCard {
     return html`
       <div class="row" style="gap:32px;margin-top:10px;flex-wrap:wrap">
         <div class="col">
-          <span class="caption caption-up">Credit Balance</span>
+          <span class="caption caption-up">${this.localize("credit_limits.balance")}</span>
           <span class="big-value expense"
             >${formatMoney(this.hass, -Math.abs(balance), currency, { signed: true })}</span
           >
         </div>
         <div class="col">
-          <span class="caption caption-up">Total Credit Limit</span>
+          <span class="caption caption-up">${this.localize("credit_limits.total")}</span>
           <span class="big-value">${formatMoney(this.hass, limit, currency)}</span>
         </div>
       </div>

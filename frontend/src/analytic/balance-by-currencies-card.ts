@@ -9,6 +9,16 @@ import { emptyState, skeletonRows } from "../core/states";
 import { COLOR } from "../const";
 import type { HassEntity } from "../types";
 
+const CURRENCY_LABEL_KEYS = {
+  EUR: "currency.EUR",
+  USD: "currency.USD",
+  GBP: "currency.GBP",
+  CHF: "currency.CHF",
+  CZK: "currency.CZK",
+  PLN: "currency.PLN",
+  JPY: "currency.JPY",
+} as const;
+
 /**
  * Card 5 · Balance by Currencies — one row per currency; bars scaled to the
  * largest currency total. Never sums across currencies (contract). Source: the
@@ -17,7 +27,7 @@ import type { HassEntity } from "../types";
 @customElement("wallet-balance-by-currencies-card")
 export class WalletBalanceByCurrenciesCard extends WalletBaseCard {
   protected defaultTitle(): string {
-    return "Balance by Currencies";
+    return this.localize("balance_by_currencies.title");
   }
 
   private balances(): HassEntity[] {
@@ -37,7 +47,7 @@ export class WalletBalanceByCurrenciesCard extends WalletBaseCard {
       return this.wrap(html`
         ${this.head()}
         ${this.seenGood
-          ? emptyState("No accounts selected in options", "mdi:bank-off")
+          ? emptyState(this.localize("state.no_accounts"), "mdi:bank-off")
           : skeletonRows(2)}
       `);
     }
@@ -62,7 +72,7 @@ export class WalletBalanceByCurrenciesCard extends WalletBaseCard {
             <div class="col">
               <div class="row between">
                 <span class="label" style="color:var(--w-text)"
-                  >${currencyName(r.currency)}</span
+                  >${this.currencyName(r.currency)}</span
                 >
                 <span class="big-value" style="font-size:20px"
                   >${formatMoney(this.hass, r.raw, r.currency)}</span
@@ -73,20 +83,12 @@ export class WalletBalanceByCurrenciesCard extends WalletBaseCard {
           `,
         )}
       </div>
-      <div class="footnote">Per-currency — never merged into one total.</div>
+      <div class="footnote">${this.localize("balance_by_currencies.separate")}</div>
     `);
   }
-}
-
-function currencyName(code?: string): string {
-  const names: Record<string, string> = {
-    EUR: "Euro",
-    USD: "US Dollar",
-    GBP: "British Pound",
-    CHF: "Swiss Franc",
-    CZK: "Czech Koruna",
-    PLN: "Polish Złoty",
-    JPY: "Japanese Yen",
-  };
-  return (code && names[code]) || code || "—";
+  private currencyName(code?: string): string {
+    if (!code) return "—";
+    const key = CURRENCY_LABEL_KEYS[code as keyof typeof CURRENCY_LABEL_KEYS];
+    return typeof key === "string" ? this.localize(key) : code;
+  }
 }

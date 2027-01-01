@@ -17,7 +17,7 @@ const TEXT = "var(--w-muted)";
  * `fraction` near 0 = low spend (needle left/red), near 1 = high (green side),
  * matching the app's dashboard gauges.
  */
-export function gauge(fraction: number): TemplateResult {
+export function gauge(fraction: number, label: string): TemplateResult {
   const f = clamp(fraction, 0, 1);
   const w = 240;
   const h = 140;
@@ -32,7 +32,7 @@ export function gauge(fraction: number): TemplateResult {
   const nx = cx + (r - 6) * Math.cos((needleAngle * Math.PI) / 180);
   const ny = cy - (r - 6) * Math.sin((needleAngle * Math.PI) / 180);
   return svg`
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="gauge">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label=${label}>
       ${seg(180, 120, "#f5433a")}
       ${seg(120, 60, "#f7a81b")}
       ${seg(60, 0, "#34c759")}
@@ -70,7 +70,12 @@ export interface DonutSlice {
 }
 
 /** Donut ring; center content supplied by the caller (currency + total). */
-export function donut(slices: DonutSlice[], centerTop: string, centerBottom: string): TemplateResult {
+export function donut(
+  slices: DonutSlice[],
+  centerTop: string,
+  centerBottom: string,
+  label: string,
+): TemplateResult {
   const size = 180;
   const cx = size / 2;
   const cy = size / 2;
@@ -98,7 +103,7 @@ export function donut(slices: DonutSlice[], centerTop: string, centerBottom: str
           stroke-width=${sw} />`,
       ];
   return svg`
-    <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="donut">
+    <svg viewBox="0 0 ${size} ${size}" role="img" aria-label=${label}>
       ${rings}
       <text x=${cx} y=${cy - 4} text-anchor="middle"
         font-size="11" fill=${TEXT}>${centerTop}</text>
@@ -120,6 +125,7 @@ export function areaLine(
   values: number[],
   color: string,
   ticks: string[],
+  label: string,
   opts: { partialFrom?: number } = {},
 ): TemplateResult {
   const w = 320;
@@ -150,7 +156,7 @@ export function areaLine(
           stroke=${AXIS} stroke-width="1.5" stroke-dasharray="4 4" />`
       : "";
   return svg`
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="area chart">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label=${label}>
       <defs>
         <linearGradient id=${gid} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stop-color=${color} stop-opacity="0.28" />
@@ -179,6 +185,7 @@ export function incomeExpenseBars(
   bars: TrendBar[],
   ticks: string[],
   colors: { income: string; expense: string; net: string },
+  label: string,
 ): TemplateResult {
   const w = 320;
   const h = 200;
@@ -210,7 +217,7 @@ export function incomeExpenseBars(
   });
   const netLine = smoothPath(netPts);
   return svg`
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="income expense bars">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label=${label}>
       <line x1=${padX} y1=${mid} x2=${w - padX} y2=${mid}
         stroke=${AXIS} stroke-width="1" />
       ${barsSvg}
@@ -230,6 +237,7 @@ export interface StackedBar {
 export function stackedBars(
   bars: StackedBar[],
   ticks: string[],
+  label: string,
 ): TemplateResult {
   const w = 320;
   const h = 190;
@@ -253,7 +261,7 @@ export function stackedBars(
     });
   });
   return svg`
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="stacked bars">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label=${label}>
       ${gridLines(padX, padT, iw, ih, 4)}
       ${rects}
       ${xTicks(padX, iw, h - 8, ticks)}
@@ -269,7 +277,7 @@ export interface NamedSeries {
   values: (number | null)[];
 }
 
-export function multiLine(series: NamedSeries[], ticks: string[]): TemplateResult {
+export function multiLine(series: NamedSeries[], ticks: string[], label: string): TemplateResult {
   const w = 320;
   const h = 180;
   const padT = 10;
@@ -293,7 +301,7 @@ export function multiLine(series: NamedSeries[], ticks: string[]): TemplateResul
       stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`;
   });
   return svg`
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="comparison lines">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label=${label}>
       ${gridLines(padX, padT, iw, ih, 4)}
       <line x1=${padX} y1=${padT + ih - ((0 - min) / span) * ih}
         x2=${w - padX} y2=${padT + ih - ((0 - min) / span) * ih}

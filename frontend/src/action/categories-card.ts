@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { WalletActionCard, opColor, opLabel, type Op } from "./action-base";
+import { WalletActionCard, OP_OPTIONS, opColor, type Op } from "./action-base";
 import { listCategories } from "../core/accounts";
 import { normalizeColor } from "../core/colors";
 import { CARDINALITIES, COLOR_NAMES, NAMED_COLOR, SERVICE } from "../const";
@@ -20,7 +20,7 @@ export class WalletCategoriesActionCard extends WalletActionCard {
   @state() private _color = "Blue";
 
   protected defaultTitle(): string {
-    return "Categories";
+    return this.localize("field.categories");
   }
 
   protected renderContent(): TemplateResult {
@@ -37,27 +37,23 @@ export class WalletCategoriesActionCard extends WalletActionCard {
         ${this.overlay()}
         ${this.head(this.serviceCaption(SERVICE.manageCategory))}
         ${this.segmented<Op>(
-          [
-            ["create", "Create"],
-            ["patch", "Patch"],
-            ["delete", "Delete"],
-          ],
+          OP_OPTIONS,
           this._op,
           (o) => (this._op = o),
         )}
         <div class="footnote" style="margin-bottom:10px">
-          Only custom categories are deletable; built-ins are locked.
+          ${this.localize("categories.delete_restriction")}
         </div>
         <div class="stack">
           ${this._op === "create"
             ? this.selectField(
-                "Parent category",
+                this.localize("categories.parent"),
                 this._parentId,
                 parents.map((c) => [c.id, c.name] as [string, string]),
                 (v) => (this._parentId = v),
               )
             : this.selectField(
-                "Custom category",
+                this.localize("categories.custom"),
                 this._categoryId,
                 custom.map((c) => [c.id, c.name] as [string, string]),
                 (v) => (this._categoryId = v),
@@ -65,29 +61,31 @@ export class WalletCategoriesActionCard extends WalletActionCard {
           ${this._op !== "delete"
             ? html`
                 <div class="field">
-                  <label>Name</label>
+                  <label>${this.localize("field.name")}</label>
                   <input
                     .value=${this._name}
                     @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)}
                   />
                 </div>
                 <div class="field">
-                  <label>Cardinality</label>
+                  <label>${this.localize("categories.cardinality")}</label>
                   <select
                     .value=${this._cardinality}
                     @change=${(e: Event) =>
                       (this._cardinality = (e.target as HTMLSelectElement).value)}
                   >
-                    ${CARDINALITIES.map((c) => html`<option value=${c}>${c}</option>`)}
+                    ${CARDINALITIES.map((c) =>
+                      html`<option value=${c}>${this.localize(`cardinality.${c}`)}</option>`,
+                    )}
                   </select>
                 </div>
                 ${this.colorPicker()}
               `
             : html`<div class="dashed" style="text-align:left">
-                Deleting a custom category can't be undone. Built-in categories reject delete.
+                ${this.localize("categories.delete_warning")}
               </div>`}
           ${this.primaryButton(
-            `${opLabel(this._op)} category`,
+            this.localize(`categories.${this._op}`),
             opColor(this._op),
             () => this.submit(),
             !canSubmit,
@@ -100,14 +98,14 @@ export class WalletCategoriesActionCard extends WalletActionCard {
   private colorPicker(): TemplateResult {
     return html`
       <div class="field">
-        <label>Color</label>
+        <label>${this.localize("field.color")}</label>
         <div class="pill-row">
           ${COLOR_NAMES.map((name) => {
             const hex = NAMED_COLOR[name];
             const on = this._color === name;
             return html`<button
               class="pill"
-              title=${name}
+              title=${this.localize(`color.${name}`)}
               style="padding:6px;border-color:${on ? hex : "var(--w-line)"};${on
                 ? `box-shadow:0 0 0 2px ${hex}`
                 : ""}"
@@ -136,7 +134,7 @@ export class WalletCategoriesActionCard extends WalletActionCard {
         .value=${value}
         @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}
       >
-        <option value="" disabled selected=${!value}>Select…</option>
+        <option value="" disabled selected=${!value}>${this.localize("field.select")}</option>
         ${options.map(([id, name]) => html`<option value=${id}>${name}</option>`)}
       </select>
     </div>`;
@@ -157,6 +155,6 @@ export class WalletCategoriesActionCard extends WalletActionCard {
     } else {
       data.category_id = this._categoryId;
     }
-    this.call(SERVICE.manageCategory, data, "Category saved");
+    this.call(SERVICE.manageCategory, data, "categories.saved");
   }
 }

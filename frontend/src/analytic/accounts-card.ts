@@ -5,7 +5,7 @@ import { byPrefix } from "../core/discovery";
 import { isUnavailable } from "../core/entity-state";
 import { formatMoney, formatRelative, toNumber } from "../core/format";
 import { emptyState, skeletonRows } from "../core/states";
-import { COLOR } from "../const";
+import { ACCOUNT_TYPE_LABEL_KEYS, COLOR } from "../const";
 import { tint } from "../core/colors";
 import type { HassEntity } from "../types";
 
@@ -17,7 +17,7 @@ import type { HassEntity } from "../types";
 @customElement("wallet-accounts-card")
 export class WalletAccountsCard extends WalletBaseCard {
   protected defaultTitle(): string {
-    return "Accounts";
+    return this.localize("accounts.title");
   }
 
   private accounts(): HassEntity[] {
@@ -36,7 +36,7 @@ export class WalletAccountsCard extends WalletBaseCard {
       return this.wrap(html`
         ${this.head()}
         ${this.seenGood
-          ? emptyState("No accounts selected in options", "mdi:bank-off")
+          ? emptyState(this.localize("state.no_accounts"), "mdi:bank-off")
           : skeletonRows(2)}
       `);
     }
@@ -57,6 +57,7 @@ export class WalletAccountsCard extends WalletBaseCard {
     const synced = Boolean(a.bank_synced);
     const currency = (a.currency as string) ?? a.unit_of_measurement;
     const type = (a.account_type as string) ?? "";
+    const typeLabel = ACCOUNT_TYPE_LABEL_KEYS[type as keyof typeof ACCOUNT_TYPE_LABEL_KEYS];
     const name = this.accountName(e);
     const color = synced ? COLOR.bankSynced : COLOR.cashAccount;
     const icon = synced ? "mdi:bank" : "mdi:cash-multiple";
@@ -68,13 +69,15 @@ export class WalletAccountsCard extends WalletBaseCard {
         <div class="grow col" style="gap:2px">
           <span class="ellipsis" style="font-weight:700">${name}</span>
           <span class="subline">
-            ${prettyType(type)}
+            ${typeof typeLabel === "string" ? this.localize(typeLabel) : type}
             ${synced
               ? html` · <ha-icon
                     icon="mdi:check-circle"
                     style="--mdc-icon-size:13px;color:${COLOR.bankSynced}"
                   ></ha-icon>
-                  Synced ${formatRelative(this.hass, a.last_change as string)}`
+                  ${this.localize("accounts.synced", {
+                    relativeTime: formatRelative(this.hass, a.last_change as string),
+                  })}`
               : ""}
           </span>
         </div>
@@ -91,17 +94,4 @@ export class WalletAccountsCard extends WalletBaseCard {
     if (fn) return fn.replace(/^.*?Account\s+/i, "").trim() || fn;
     return e.entity_id;
   }
-}
-
-function prettyType(type: string): string {
-  const map: Record<string, string> = {
-    Cash: "Cash",
-    General: "General",
-    CurrentAccount: "Current account",
-    SavingAccount: "Savings",
-    Insurance: "Insurance",
-    CreditCard: "Credit card",
-    Overdraft: "Overdraft",
-  };
-  return map[type] ?? type;
 }
