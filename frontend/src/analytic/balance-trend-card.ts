@@ -19,7 +19,7 @@ import type { HassEntity } from "../types";
 @customElement("wallet-balance-trend-card")
 export class WalletBalanceTrendCard extends WalletTrendCard {
   protected defaultTitle(): string {
-    return "Balance Trend";
+    return this.localize("balance_trend.title");
   }
 
   /** The balance sensor to trend: config override, else the largest by |state|. */
@@ -46,14 +46,14 @@ export class WalletBalanceTrendCard extends WalletTrendCard {
     if (!t) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("No balance sensors — select accounts in options", "mdi:bank-off")}
+        ${emptyState(this.localize("balance_trend.sensor_missing"), "mdi:bank-off")}
       `);
     }
     if (this._loading && !Object.keys(this._stats).length) {
       return this.wrap(html`${this.head()}${skeletonChart(170)}`);
     }
     if (this._error) {
-      return this.wrap(html`${this.head()}${errorState("Couldn't load history")}`);
+      return this.wrap(html`${this.head()}${errorState(this.hass, this.localize("trend.history_error"))}`);
     }
     const points = this._stats[t.entity_id] ?? [];
     const values = points.map(pointValue).filter((v): v is number => v !== null);
@@ -62,7 +62,7 @@ export class WalletBalanceTrendCard extends WalletTrendCard {
     if (values.length < 2) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("Not enough history yet", "mdi:chart-line")}
+        ${emptyState(this.localize("trend.history_short"), "mdi:chart-line")}
         ${this.collectingNote()}
       `);
     }
@@ -80,12 +80,12 @@ export class WalletBalanceTrendCard extends WalletTrendCard {
           <span class="big-value">${formatMoney(this.hass, latest, currency)}</span>
         </div>
         <div class="col" style="align-items:flex-end">
-          <span class="caption caption-up">VS Previous Period</span>
+          <span class="caption caption-up">${this.localize("common.vs_previous")}</span>
           ${vsChip(pct, true)}
         </div>
       </div>
       <div style="margin-top:10px">
-        ${areaLine(values, COLOR.areaLine, this.months(), {
+        ${areaLine(values, COLOR.areaLine, this.months(), this.localize("chart.area"), {
           partialFrom: partial ?? undefined,
         })}
       </div>

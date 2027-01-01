@@ -30,7 +30,7 @@ export class WalletNatureOfSpendingCard extends WalletBaseCard {
   @state() private _filter: Bucket = "all";
 
   protected defaultTitle(): string {
-    return "Nature of Spending";
+    return this.localize("nature_of_spending.title");
   }
 
   private entity(): HassEntity | undefined {
@@ -48,7 +48,7 @@ export class WalletNatureOfSpendingCard extends WalletBaseCard {
     if (isUnavailable(e)) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood ? errorState() : skeletonChart(170)}
+        ${this.seenGood ? errorState(this.hass) : skeletonChart(170)}
       `);
     }
     const a = e!.attributes;
@@ -61,7 +61,7 @@ export class WalletNatureOfSpendingCard extends WalletBaseCard {
     if (total === 0) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("No categorised spend", "mdi:shape-outline")}
+        ${emptyState(this.localize("nature_of_spending.empty"), "mdi:shape-outline")}
       `);
     }
 
@@ -76,33 +76,33 @@ export class WalletNatureOfSpendingCard extends WalletBaseCard {
     };
 
     return this.wrap(html`
-      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge() : "")}
+      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge(this.hass) : "")}
       <div class="segmented" style="margin-bottom:14px">
         ${(["all", "must", "need", "want"] as Bucket[]).map(
           (b) => html`<button
             class=${this._filter === b ? "active" : ""}
             @click=${() => (this._filter = b)}
           >
-            ${b === "all" ? "All" : b[0].toUpperCase() + b.slice(1)}
+            ${this.localize(`cardinality.${b}`)}
           </button>`,
         )}
       </div>
       <div style="max-width:120px;margin:0 auto">
-        ${stackedBars([bar], [this.periodLabel(a.period as string)])}
+        ${stackedBars([bar], [this.periodLabel(a.period as string)], this.localize("chart.stacked"))}
       </div>
       <div class="row between" style="margin-top:8px">
         ${active.map(
           ([k, v]) => html`<span class="subline" style="color:var(--w-text)">
             <span class="dot" style="background:${BUCKET_COLOR[k]}"></span>
-            ${k[0].toUpperCase() + k.slice(1)}
+            ${this.localize(`cardinality.${k}`)}
             <span class="muted">${formatMoney(this.hass, v, currency)}</span>
           </span>`,
         )}
       </div>
       ${legend([
-        { label: "Must", color: BUCKET_COLOR.must },
-        { label: "Need", color: BUCKET_COLOR.need },
-        { label: "Want", color: BUCKET_COLOR.want },
+        { label: this.localize("cardinality.must"), color: BUCKET_COLOR.must },
+        { label: this.localize("cardinality.need"), color: BUCKET_COLOR.need },
+        { label: this.localize("cardinality.want"), color: BUCKET_COLOR.want },
       ])}
     `);
   }

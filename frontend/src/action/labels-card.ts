@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { WalletActionCard, opColor, opLabel, type Op } from "./action-base";
+import { WalletActionCard, OP_OPTIONS, opColor, type Op } from "./action-base";
 import { listLabels } from "../core/accounts";
 import { COLOR_NAMES, NAMED_COLOR, SERVICE } from "../const";
 
@@ -17,7 +17,7 @@ export class WalletLabelsActionCard extends WalletActionCard {
   @state() private _archived = false;
 
   protected defaultTitle(): string {
-    return "Labels";
+    return this.localize("labels.title");
   }
 
   protected renderContent(): TemplateResult {
@@ -29,47 +29,43 @@ export class WalletLabelsActionCard extends WalletActionCard {
         ${this.overlay()}
         ${this.head(this.serviceCaption(SERVICE.manageLabel))}
         ${this.segmented<Op>(
-          [
-            ["create", "Create"],
-            ["patch", "Patch"],
-            ["delete", "Delete"],
-          ],
+          OP_OPTIONS,
           this._op,
           (o) => (this._op = o),
           ["delete"],
         )}
         <div class="footnote" style="margin-bottom:10px">
-          Delete not exposed in v1. Archive instead.
+          ${this.localize("labels.delete_unavailable")}
         </div>
         <div class="stack">
           ${this._op === "patch"
             ? html`<div class="field">
-                <label>Label</label>
+                <label>${this.localize("labels.label")}</label>
                 <select
                   .value=${this._labelId}
                   @change=${(e: Event) => (this._labelId = (e.target as HTMLSelectElement).value)}
                 >
-                  <option value="" disabled selected=${!this._labelId}>Select…</option>
+                  <option value="" disabled selected=${!this._labelId}>${this.localize("field.select")}</option>
                   ${labels.map((l) => html`<option value=${l.id}>${l.name}</option>`)}
                 </select>
               </div>`
             : ""}
           <div class="field">
-            <label>Name</label>
+            <label>${this.localize("field.name")}</label>
             <input
               .value=${this._name}
               @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)}
             />
           </div>
           <div class="field">
-            <label>Color</label>
+            <label>${this.localize("field.color")}</label>
             <div class="pill-row">
               ${COLOR_NAMES.map((name) => {
                 const hex = NAMED_COLOR[name];
                 const on = this._color === name;
                 return html`<button
                   class="pill"
-                  title=${name}
+                  title=${this.localize(`color.${name}`)}
                   style="padding:6px;border-color:${on ? hex : "var(--w-line)"};${on
                     ? `box-shadow:0 0 0 2px ${hex}`
                     : ""}"
@@ -86,10 +82,10 @@ export class WalletLabelsActionCard extends WalletActionCard {
               .checked=${this._archived}
               @change=${(e: Event) => (this._archived = (e.target as HTMLInputElement).checked)}
             />
-            <span class="label">Archived</span>
+            <span class="label">${this.localize("field.archived")}</span>
           </label>
           ${this.primaryButton(
-            `${opLabel(this._op)} label`,
+            this.localize(`labels.${this._op}`),
             opColor(this._op),
             () => this.submit(),
             !canSubmit,
@@ -106,6 +102,6 @@ export class WalletLabelsActionCard extends WalletActionCard {
     if (this._name) data.name = this._name;
     data.color = this._color;
     data.archived = this._archived;
-    this.call(SERVICE.manageLabel, data, "Label saved");
+    this.call(SERVICE.manageLabel, data, "labels.saved");
   }
 }

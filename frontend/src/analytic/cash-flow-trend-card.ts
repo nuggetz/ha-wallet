@@ -16,7 +16,7 @@ import { pointValue, type StatPoint } from "../core/history";
 @customElement("wallet-cash-flow-trend-card")
 export class WalletCashFlowTrendCard extends WalletTrendCard {
   protected defaultTitle(): string {
-    return "Cash Flow Trend";
+    return this.localize("cash_flow_trend.title");
   }
 
   private cashFlowId(): string | undefined {
@@ -36,14 +36,14 @@ export class WalletCashFlowTrendCard extends WalletTrendCard {
     if (!this.statisticIds().length) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("Cash-flow sensor not found", "mdi:chart-bar")}
+        ${emptyState(this.localize("cash_flow.sensor_missing"), "mdi:chart-bar")}
       `);
     }
     if (this._loading && !Object.keys(this._stats).length) {
       return this.wrap(html`${this.head()}${skeletonChart(200)}`);
     }
     if (this._error) {
-      return this.wrap(html`${this.head()}${errorState("Couldn't load history")}`);
+      return this.wrap(html`${this.head()}${errorState(this.hass, this.localize("trend.history_error"))}`);
     }
 
     const netPts = this._stats[this.cashFlowId() ?? ""] ?? [];
@@ -54,7 +54,7 @@ export class WalletCashFlowTrendCard extends WalletTrendCard {
     if (netMonthly.length < 1) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("Not enough history yet", "mdi:chart-bar")}
+        ${emptyState(this.localize("trend.history_short"), "mdi:chart-bar")}
         ${this.collectingNote()}
       `);
     }
@@ -68,16 +68,17 @@ export class WalletCashFlowTrendCard extends WalletTrendCard {
     return this.wrap(html`
       ${this.head()}
       <div style="margin-top:6px">
-        ${incomeExpenseBars(bars, this.months(), {
-          income: COLOR.income,
-          expense: COLOR.expense,
-          net: "var(--w-text)",
-        })}
+        ${incomeExpenseBars(
+          bars,
+          this.months(),
+          { income: COLOR.income, expense: COLOR.expense, net: "var(--w-text)" },
+          this.localize("chart.income_expense"),
+        )}
       </div>
       ${legend([
-        { label: "Cash flow", color: "var(--w-text)" },
-        { label: "Expense", color: COLOR.expense },
-        { label: "Income", color: COLOR.income },
+        { label: this.localize("metric.cash_flow"), color: "var(--w-text)" },
+        { label: this.localize("record_type.expense"), color: COLOR.expense },
+        { label: this.localize("record_type.income"), color: COLOR.income },
       ])}
       ${this.collectingNote()}
     `);

@@ -1,5 +1,5 @@
 import { html, type TemplateResult } from "lit";
-import { localize } from "./localize";
+import { localize, type LocalizationContext } from "./localize";
 
 /** Reusable render fragments for the empty / loading / error states (§0.5). */
 
@@ -17,8 +17,9 @@ export function emptyState(message: string, icon = "mdi:inbox-outline"): Templat
  * (rendered by the card in its head); this is the "never loaded" variant.
  */
 export function errorState(
-  message = localize(undefined, "state.wallet_unreachable"),
-  hint = localize(undefined, "state.coordinator_failed"),
+  hass: LocalizationContext | undefined,
+  message = localize(hass, "state.wallet_unreachable"),
+  hint = localize(hass, "state.coordinator_failed"),
 ): TemplateResult {
   return html`
     <div class="state-error">
@@ -29,11 +30,11 @@ export function errorState(
   `;
 }
 
-export function staleBadge(label = localize(undefined, "state.stale")): TemplateResult {
+export function staleBadge(hass: LocalizationContext | undefined): TemplateResult {
   return html`<span class="stale-badge"><ha-icon
       icon="mdi:history"
       style="--mdc-icon-size:13px"
-    ></ha-icon>${label}</span>`;
+    ></ha-icon>${localize(hass, "state.stale")}</span>`;
 }
 
 /** N shimmer lines. */

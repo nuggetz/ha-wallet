@@ -17,7 +17,7 @@ import type { HassEntity } from "../types";
 @customElement("wallet-cash-flow-card")
 export class WalletCashFlowCard extends WalletBaseCard {
   protected defaultTitle(): string {
-    return "Cash Flow";
+    return this.localize("cash_flow.title");
   }
 
   private entity(): HassEntity | undefined {
@@ -33,7 +33,7 @@ export class WalletCashFlowCard extends WalletBaseCard {
     if (isUnavailable(e)) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood ? errorState() : skeletonBars(2)}
+        ${this.seenGood ? errorState(this.hass) : skeletonBars(2)}
       `);
     }
     const a = e!.attributes;
@@ -47,13 +47,13 @@ export class WalletCashFlowCard extends WalletBaseCard {
     if (income === 0 && expense === 0) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("No cash flow this period", "mdi:cash-remove")}
+        ${emptyState(this.localize("cash_flow.empty"), "mdi:cash-remove")}
       `);
     }
 
     const scale = Math.max(income, expense, 1);
     return this.wrap(html`
-      ${this.head(this.seenGood && isUnavailable(e) ? staleBadge() : "")}
+      ${this.head(this.seenGood && isUnavailable(e) ? staleBadge(this.hass) : "")}
       <div class="row between" style="align-items:flex-end">
         <div class="col">
           <span class="caption">${this.periodLabel(period)}</span>
@@ -63,13 +63,13 @@ export class WalletCashFlowCard extends WalletBaseCard {
           >
         </div>
         <div class="col" style="align-items:flex-end">
-          <span class="caption caption-up">VS Previous Period</span>
+          <span class="caption caption-up">${this.localize("common.vs_previous")}</span>
           ${vsChip(pct, true)}
         </div>
       </div>
       <div class="stack" style="margin-top:16px">
-        ${this.barRow("Income", income, scale, COLOR.income, currency)}
-        ${this.barRow("Expense", expense, scale, COLOR.expense, currency)}
+        ${this.barRow(this.localize("record_type.income"), income, scale, COLOR.income, currency)}
+        ${this.barRow(this.localize("record_type.expense"), expense, scale, COLOR.expense, currency)}
       </div>
     `);
   }

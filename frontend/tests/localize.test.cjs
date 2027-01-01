@@ -20,6 +20,43 @@ execFileSync(process.execPath, [
 
 const en = require(join(output, "translations/en.json"));
 const pl = require(join(output, "translations/pl.json"));
+const catalogs = { en: { ...en }, pl: { ...pl } };
+
+function placeholders(message) {
+  assert.equal(typeof message, "string");
+  assert.ok(message.trim());
+  return (message.match(/\{\w+\}/g) ?? []).sort();
+}
+
+test("EN and PL cover the same keys, placeholders and locale-specific plural forms", () => {
+  assert.deepEqual(Object.keys(catalogs.en).sort(), Object.keys(catalogs.pl).sort());
+
+  for (const [key, englishMessage] of Object.entries(catalogs.en)) {
+    const englishPlural = typeof englishMessage === "object";
+    const expected = placeholders(englishPlural ? englishMessage.other : englishMessage);
+
+    for (const [language, catalog] of Object.entries(catalogs)) {
+      const message = catalog[key];
+      assert.equal(typeof message === "object", englishPlural, `${language}: ${key}`);
+      if (englishPlural) {
+        const { pluralCategories } = new Intl.PluralRules(language).resolvedOptions();
+        assert.deepEqual(Object.keys(message).sort(), pluralCategories.sort(), `${language}: ${key}`);
+      }
+      const forms = englishPlural ? Object.values(message) : [message];
+      for (const form of forms) {
+        assert.deepEqual(placeholders(form), expected, `${language}: ${key}`);
+      }
+    }
+  }
+});
+
+test("service messages keep a single placeholder for the inline code element", () => {
+  for (const catalog of Object.values(catalogs)) {
+    for (const key of ["trend.backfill", "import_history.unavailable"]) {
+      assert.deepEqual(placeholders(catalog[key]), ["{service}"], key);
+    }
+  }
+});
 
 // Keep plural and intentionally incomplete messages in test fixtures.
 en["test.english_only"] = "English fallback for {account}";
@@ -94,4 +131,13 @@ test("selects an English form when a Polish plural form is missing", () => {
   assert.equal(localize(polish, "test.partial_count", { count: 1 }), "1 category");
   assert.equal(localize(polish, "test.partial_count", { count: 2 }), "2 kategorie");
   assert.equal(localize(polish, "test.partial_count", { count: 5 }), "5 categories");
+});
+
+test("renders the live spending counter in the correct language and form", () => {
+  const key = "spending_by_categories.more";
+  assert.equal(localize(english, key, { count: 1 }), "+ 1 more category");
+  assert.equal(localize(english, key, { count: 5 }), "+ 5 more categories");
+  assert.equal(localize(polish, key, { count: 1 }), "+ 1 kategoria");
+  assert.equal(localize(polish, key, { count: 2 }), "+ 2 kategorie");
+  assert.equal(localize(polish, key, { count: 21 }), "+ 21 kategorii");
 });

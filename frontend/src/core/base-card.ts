@@ -19,9 +19,6 @@ export abstract class WalletBaseCard<
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() protected _config!: C;
 
-  /** Cards opt in as their own interface text is localized. */
-  protected readonly useHassLanguage: boolean = false;
-
   /** Set once a primary entity has produced a usable value; drives error vs loading. */
   protected seenGood = false;
 
@@ -61,7 +58,7 @@ export abstract class WalletBaseCard<
   }
 
   protected localize(key: TranslationKey, params?: TranslationParams): string {
-    return localize(this.useHassLanguage ? this.hass : undefined, key, params);
+    return localize(this.hass, key, params);
   }
 
   protected periodLabel(period?: string | null): string {

@@ -128,7 +128,7 @@ export const CATEGORY_COLOR_BY_NAME: Record<string, string> = {
  * Wallet API color-name enum → hex, so a category/account/label whose `color`
  * field is one of the manage_* enum names (Blue, Orange, …) renders correctly.
  */
-export const NAMED_COLOR: Record<string, string> = {
+export const NAMED_COLOR = {
   Blue: "#2F6FED",
   Charcoal: "#4B5563",
   CoffeeBrown: "#795548",
@@ -145,7 +145,7 @@ export const NAMED_COLOR: Record<string, string> = {
   Turquoise: "#3EC6E0",
   Wine: "#8E1E3B",
   Yellow: "#FFD60A",
-};
+} satisfies Record<string, string>;
 
 /** Category chip icon by canonical name (mdi). */
 export const CATEGORY_ICON: Record<string, string> = {
@@ -185,6 +185,16 @@ export const ACCOUNT_TYPES = [
   "Insurance",
 ] as const;
 
+export const ACCOUNT_TYPE_LABEL_KEYS = {
+  General: "account_type.General",
+  Cash: "account_type.Cash",
+  CurrentAccount: "account_type.CurrentAccount",
+  SavingAccount: "account_type.SavingAccount",
+  Insurance: "account_type.Insurance",
+  CreditCard: "account_type.CreditCard",
+  Overdraft: "account_type.Overdraft",
+} as const;
+
 export const CARDINALITIES = ["none", "must", "need", "want"] as const;
 
-export const COLOR_NAMES = Object.keys(NAMED_COLOR);
+export const COLOR_NAMES = Object.keys(NAMED_COLOR) as (keyof typeof NAMED_COLOR)[];

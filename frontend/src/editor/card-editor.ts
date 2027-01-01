@@ -12,13 +12,11 @@ import type { HomeAssistant, WalletCardConfig } from "../types";
  * analytic cards, a period selector for period-based cards, and a title for all.
  */
 
-const SPENDING_CARD_TYPE = "wallet-spending-card";
-
 /** Cards that accept an optional `entity` override (singleton-bound). */
 const ENTITY_CARDS = new Set([
   "wallet-cash-flow-card",
   "wallet-cash-flow-trend-card",
-  SPENDING_CARD_TYPE,
+  "wallet-spending-card",
   "wallet-nature-of-spending-card",
   "wallet-spending-by-categories-card",
   "wallet-credit-limits-card",
@@ -32,7 +30,7 @@ const ENTITY_CARDS = new Set([
 const PERIOD_CARDS = new Set([
   "wallet-cash-flow-card",
   "wallet-cash-flow-trend-card",
-  SPENDING_CARD_TYPE,
+  "wallet-spending-card",
   "wallet-nature-of-spending-card",
   "wallet-spending-by-categories-card",
   "wallet-credit-limits-card",
@@ -91,7 +89,7 @@ export class WalletCardEditor extends LitElement {
   protected override render(): TemplateResult {
     if (!this.hass || !this._config) return html``;
     const type = this._config.type?.replace(/^custom:/, "") ?? "";
-    const context = type === SPENDING_CARD_TYPE ? this.hass : undefined;
+    const context = this.hass;
     const data: Record<string, unknown> = { ...this._config };
     // ha-form shouldn't render the type field.
     delete data.type;

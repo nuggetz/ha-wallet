@@ -3,6 +3,17 @@ import { CATEGORY_ICON } from "../const";
 import { categoryColor, tint, trendChip } from "./colors";
 import type { WalletCategory } from "../types";
 import { formatPercent } from "./format";
+import { localize, type LocalizationContext, type TranslationKey } from "./localize";
+
+/** Place the technical service name at the position specified by the translation. */
+export function serviceMessage(
+  hass: LocalizationContext | undefined,
+  key: TranslationKey,
+  service: string,
+): TemplateResult {
+  const [before, after] = localize(hass, key).split("{service}");
+  return html`${before}<code>${service}</code>${after}`;
+}
 
 /** Horizontal progress bar (value scaled 0..1) in a given color. */
 export function progressBar(fraction: number, color: string): TemplateResult {
@@ -45,6 +56,7 @@ export function categoryIcon(name?: string): string {
  * grows without bound (scroll by touch or wheel).
  */
 export function cappedList<T>(
+  hass: LocalizationContext | undefined,
   items: T[],
   limit: number,
   expanded: boolean,
@@ -63,7 +75,9 @@ export function cappedList<T>(
     </div>
     ${overflow
       ? html`<button class="more-btn" @click=${toggle}>
-          ${expanded ? "Show less" : `Show more (${items.length - limit})`}
+          ${expanded
+            ? localize(hass, "list.show_less")
+            : localize(hass, "list.show_more", { count: items.length - limit })}
         </button>`
       : ""}
   `;
@@ -80,6 +94,7 @@ function categoryLabel(c: WalletCategory, byId: Map<string, WalletCategory>): st
  * height), with the selected category's icon and color beside it.
  */
 export function categorySelect(
+  hass: LocalizationContext | undefined,
   categories: WalletCategory[],
   selectedId: string | null,
   onChange: (id: string | null) => void,
@@ -104,7 +119,7 @@ export function categorySelect(
         .value=${selectedId ?? ""}
         @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value || null)}
       >
-        <option value="" ?selected=${!selectedId}>No category</option>
+        <option value="" ?selected=${!selectedId}>${localize(hass, "field.no_category")}</option>
         ${options.map(
           (o) => html`<option value=${o.id} ?selected=${o.id === selectedId}>${o.label}</option>`,
         )}

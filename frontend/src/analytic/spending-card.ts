@@ -17,8 +17,6 @@ import type { HassEntity } from "../types";
  */
 @customElement("wallet-spending-card")
 export class WalletSpendingCard extends WalletBaseCard {
-  protected override readonly useHassLanguage = true;
-
   protected defaultTitle(): string {
     return this.localize("spending.title");
   }
@@ -36,12 +34,7 @@ export class WalletSpendingCard extends WalletBaseCard {
     if (isUnavailable(e)) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood
-          ? errorState(
-              this.localize("state.wallet_unreachable"),
-              this.localize("state.coordinator_failed"),
-            )
-          : skeletonChart(150)}
+        ${this.seenGood ? errorState(this.hass) : skeletonChart(150)}
       `);
     }
     const a = e!.attributes;
@@ -65,11 +58,11 @@ export class WalletSpendingCard extends WalletBaseCard {
     const fraction = 1 - Math.min(1, total / ceiling);
 
     return this.wrap(html`
-      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge(this.localize("state.stale")) : "")}
+      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge(this.hass) : "")}
       <div class="row between">
         <span class="caption">${this.periodLabel(period)}</span>
         <div class="col" style="align-items:flex-end">
-          <span class="caption caption-up">${this.localize("spending.vs_previous")}</span>
+          <span class="caption caption-up">${this.localize("common.vs_previous")}</span>
           ${vsChip(pct, false)}
         </div>
       </div>

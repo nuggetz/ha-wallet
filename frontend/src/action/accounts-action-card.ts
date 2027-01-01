@@ -1,8 +1,8 @@
 import { html, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { WalletActionCard, opColor, opLabel, type Op } from "./action-base";
+import { WalletActionCard, OP_OPTIONS, opColor, type Op } from "./action-base";
 import { listAccounts } from "../core/accounts";
-import { ACCOUNT_TYPES, COLOR_NAMES, NAMED_COLOR, SERVICE } from "../const";
+import { ACCOUNT_TYPE_LABEL_KEYS, ACCOUNT_TYPES, COLOR_NAMES, NAMED_COLOR, SERVICE } from "../const";
 
 // A5 exposes create/patch; delete is a disabled, locked segment (no delete in v1).
 type AcctOp = Op;
@@ -24,7 +24,7 @@ export class WalletAccountsActionCard extends WalletActionCard {
   @state() private _archived = false;
 
   protected defaultTitle(): string {
-    return "Accounts";
+    return this.localize("accounts.title");
   }
 
   protected renderContent(): TemplateResult {
@@ -37,53 +37,51 @@ export class WalletAccountsActionCard extends WalletActionCard {
         ${this.overlay()}
         ${this.head(this.serviceCaption(SERVICE.manageAccount))}
         ${this.segmented<AcctOp>(
-          [
-            ["create", "Create"],
-            ["patch", "Patch"],
-            ["delete", "Delete"],
-          ],
+          OP_OPTIONS,
           this._op,
           (o) => (this._op = o),
           ["delete"],
         )}
         <div class="footnote" style="margin-bottom:10px">
-          Delete not exposed in v1 (contract). Cash/manual accounts only.
+          ${this.localize("account_action.delete_unavailable")}
         </div>
         <div class="stack">
           ${this._op === "patch"
             ? html`<div class="field">
-                <label>Account</label>
+                <label>${this.localize("field.account")}</label>
                 <select
                   .value=${this._accountId}
                   @change=${(e: Event) =>
                     (this._accountId = (e.target as HTMLSelectElement).value)}
                 >
-                  <option value="" disabled selected=${!this._accountId}>Select…</option>
+                  <option value="" disabled selected=${!this._accountId}>${this.localize("field.select")}</option>
                   ${accounts.map((a) => html`<option value=${a.id}>${a.name}</option>`)}
                 </select>
               </div>`
             : ""}
           <div class="field">
-            <label>Name</label>
+            <label>${this.localize("field.name")}</label>
             <input
               .value=${this._name}
               @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)}
             />
           </div>
           <div class="field">
-            <label>Account type</label>
+            <label>${this.localize("account_action.type")}</label>
             <select
               .value=${this._type}
               @change=${(e: Event) =>
                 (this._type = (e.target as HTMLSelectElement).value as typeof this._type)}
             >
-              ${ACCOUNT_TYPES.map((t) => html`<option value=${t}>${t}</option>`)}
+              ${ACCOUNT_TYPES.map((t) =>
+                html`<option value=${t}>${this.localize(ACCOUNT_TYPE_LABEL_KEYS[t])}</option>`,
+              )}
             </select>
           </div>
           ${this._op === "create"
             ? html`
                 <div class="field">
-                  <label>Currency code</label>
+                  <label>${this.localize("field.currency_code")}</label>
                   <input
                     .value=${this._currency}
                     placeholder="EUR"
@@ -91,7 +89,7 @@ export class WalletAccountsActionCard extends WalletActionCard {
                   />
                 </div>
                 <div class="field">
-                  <label>Initial balance</label>
+                  <label>${this.localize("account_action.initial_balance")}</label>
                   <input
                     type="number"
                     step="0.01"
@@ -110,7 +108,7 @@ export class WalletAccountsActionCard extends WalletActionCard {
               @change=${(e: Event) =>
                 (this._excludeFromStats = (e.target as HTMLInputElement).checked)}
             />
-            <span class="label">Exclude from stats</span>
+            <span class="label">${this.localize("account_action.exclude_from_stats")}</span>
           </label>
           ${this._op === "patch"
             ? html`<label class="row" style="gap:8px;cursor:pointer">
@@ -120,11 +118,11 @@ export class WalletAccountsActionCard extends WalletActionCard {
                   @change=${(e: Event) =>
                     (this._archived = (e.target as HTMLInputElement).checked)}
                 />
-                <span class="label">Archived</span>
+                <span class="label">${this.localize("field.archived")}</span>
               </label>`
             : ""}
           ${this.primaryButton(
-            `${opLabel(this._op)} account`,
+            this.localize(`account_action.${this._op}`),
             opColor(this._op),
             () => this.submit(),
             !canSubmit,
@@ -137,14 +135,14 @@ export class WalletAccountsActionCard extends WalletActionCard {
   private colorPicker(): TemplateResult {
     return html`
       <div class="field">
-        <label>Color</label>
+        <label>${this.localize("field.color")}</label>
         <div class="pill-row">
           ${COLOR_NAMES.map((name) => {
             const hex = NAMED_COLOR[name];
             const on = this._color === name;
             return html`<button
               class="pill"
-              title=${name}
+              title=${this.localize(`color.${name}`)}
               style="padding:6px;border-color:${on ? hex : "var(--w-line)"};${on
                 ? `box-shadow:0 0 0 2px ${hex}`
                 : ""}"
@@ -171,6 +169,6 @@ export class WalletAccountsActionCard extends WalletActionCard {
     data.color = this._color;
     data.exclude_from_stats = this._excludeFromStats;
     if (this._op === "patch") data.archived = this._archived;
-    this.call(SERVICE.manageAccount, data, "Account saved");
+    this.call(SERVICE.manageAccount, data, "account_action.saved");
   }
 }

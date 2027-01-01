@@ -2,7 +2,8 @@ import { html, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 import { WalletBaseCard } from "../core/base-card";
 import { hasService } from "../core/discovery";
-import { SERVICE } from "../const";
+import { serviceMessage } from "../core/ui";
+import { DOMAIN, SERVICE } from "../const";
 import {
   earliestPoint,
   fetchStatistics,
@@ -94,8 +95,12 @@ export abstract class WalletTrendCard extends WalletBaseCard {
     const canBackfill = this.hass && hasService(this.hass, SERVICE.importHistory);
     return html`
       <div class="footnote">
-        Trend building from install date forward.${canBackfill
-          ? html` Run <code>ha_wallet.import_history</code> to backfill.`
+        ${this.localize("trend.collecting")}${canBackfill
+          ? html` ${serviceMessage(
+              this.hass,
+              "trend.backfill",
+              `${DOMAIN}.${SERVICE.importHistory}`,
+            )}`
           : ""}
       </div>
     `;
