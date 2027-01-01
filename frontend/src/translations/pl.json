@@ -1,0 +1,18 @@
+{
+  "card.invalid_config": "Nieprawidłowa konfiguracja",
+  "card.waiting_for_hass": "Oczekiwanie na Home Assistant…",
+  "period.this_year": "Bieżący rok",
+  "period.this_month": "Bieżący miesiąc",
+  "period.custom": "Okres niestandardowy",
+  "editor.title": "Tytuł (opcjonalnie)",
+  "editor.entity": "Encja Wallet (opcjonalnie, wykrywana automatycznie)",
+  "editor.period": "Okres raportowania",
+  "state.wallet_unreachable": "Nie można połączyć się z API Wallet",
+  "state.coordinator_failed": "Koordynator integracji nie mógł zaktualizować danych.",
+  "state.stale": "nieaktualne",
+  "spending.title": "Wydatki",
+  "spending.empty": "Brak wydatków",
+  "spending.vs_previous": "W porównaniu z poprzednim okresem",
+  "spending.gauge": "Wskaźnik wydatków",
+  "spending.typical": "Typowe wydatki: {amount}"
+}

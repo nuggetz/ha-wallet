@@ -66,11 +66,11 @@ export const SERVICE = {
 } as const;
 
 /** Period options from the integration options flow. */
-export const PERIOD_LABEL: Record<string, string> = {
-  this_year: "This year",
-  this_month: "This month",
-  custom: "Custom period",
-};
+export const PERIOD_LABEL_KEYS = {
+  this_year: "period.this_year",
+  this_month: "period.this_month",
+  custom: "period.custom",
+} as const;
 
 /**
  * Fixed brand & semantic colors — constant across light/dark themes

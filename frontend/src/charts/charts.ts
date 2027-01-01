@@ -17,7 +17,7 @@ const TEXT = "var(--w-muted)";
  * `fraction` near 0 = low spend (needle left/red), near 1 = high (green side),
  * matching the app's dashboard gauges.
  */
-export function gauge(fraction: number): TemplateResult {
+export function gauge(fraction: number, label: string): TemplateResult {
   const f = clamp(fraction, 0, 1);
   const w = 240;
   const h = 140;
@@ -32,7 +32,7 @@ export function gauge(fraction: number): TemplateResult {
   const nx = cx + (r - 6) * Math.cos((needleAngle * Math.PI) / 180);
   const ny = cy - (r - 6) * Math.sin((needleAngle * Math.PI) / 180);
   return svg`
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="gauge">
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label=${label}>
       ${seg(180, 120, "#f5433a")}
       ${seg(120, 60, "#f7a81b")}
       ${seg(60, 0, "#34c759")}

@@ -1,0 +1,18 @@
+{
+  "card.invalid_config": "Invalid configuration",
+  "card.waiting_for_hass": "Waiting for Home Assistant…",
+  "period.this_year": "This year",
+  "period.this_month": "This month",
+  "period.custom": "Custom period",
+  "editor.title": "Title (optional)",
+  "editor.entity": "Wallet entity (optional — auto-detected)",
+  "editor.period": "Reporting period",
+  "state.wallet_unreachable": "Can't reach Wallet API",
+  "state.coordinator_failed": "The integration coordinator failed to update.",
+  "state.stale": "stale",
+  "spending.title": "Spending",
+  "spending.empty": "Nothing spent yet",
+  "spending.vs_previous": "VS Previous Period",
+  "spending.gauge": "gauge",
+  "spending.typical": "of {amount} typical"
+}

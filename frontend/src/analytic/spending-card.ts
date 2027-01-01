@@ -17,8 +17,10 @@ import type { HassEntity } from "../types";
  */
 @customElement("wallet-spending-card")
 export class WalletSpendingCard extends WalletBaseCard {
+  protected override readonly useHassLanguage = true;
+
   protected defaultTitle(): string {
-    return "Spending";
+    return this.localize("spending.title");
   }
 
   private entity(): HassEntity | undefined {
@@ -34,7 +36,12 @@ export class WalletSpendingCard extends WalletBaseCard {
     if (isUnavailable(e)) {
       return this.wrap(html`
         ${this.head()}
-        ${this.seenGood ? errorState() : skeletonChart(150)}
+        ${this.seenGood
+          ? errorState(
+              this.localize("state.wallet_unreachable"),
+              this.localize("state.coordinator_failed"),
+            )
+          : skeletonChart(150)}
       `);
     }
     const a = e!.attributes;
@@ -46,7 +53,7 @@ export class WalletSpendingCard extends WalletBaseCard {
     if (!total) {
       return this.wrap(html`
         ${this.head()}
-        ${emptyState("Nothing spent yet", "mdi:cart-off")}
+        ${emptyState(this.localize("spending.empty"), "mdi:cart-off")}
       `);
     }
 
@@ -58,23 +65,23 @@ export class WalletSpendingCard extends WalletBaseCard {
     const fraction = 1 - Math.min(1, total / ceiling);
 
     return this.wrap(html`
-      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge() : "")}
+      ${this.head(isUnavailable(e) && this.seenGood ? staleBadge(this.localize("state.stale")) : "")}
       <div class="row between">
         <span class="caption">${this.periodLabel(period)}</span>
         <div class="col" style="align-items:flex-end">
-          <span class="caption caption-up">VS Previous Period</span>
+          <span class="caption caption-up">${this.localize("spending.vs_previous")}</span>
           ${vsChip(pct, false)}
         </div>
       </div>
-      <div style="max-width:260px;margin:6px auto 0">${gauge(fraction)}</div>
+      <div style="max-width:260px;margin:6px auto 0">${gauge(fraction, this.localize("spending.gauge"))}</div>
       <div class="col" style="align-items:center;margin-top:-8px">
         <span class="big-value expense"
           >${formatMoney(this.hass, -Math.abs(total), currency, { signed: true })}</span
         >
         ${typical !== null
-          ? html`<span class="caption"
-              >of ${formatMoney(this.hass, typical, currency)} typical</span
-            >`
+          ? html`<span class="caption">${this.localize("spending.typical", {
+              amount: formatMoney(this.hass, typical, currency),
+            })}</span>`
           : ""}
       </div>
     `);
